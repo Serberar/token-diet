@@ -26,5 +26,14 @@ const side = JSON.stringify({ type: 'assistant', isSidechain: true, timestamp: n
 assert.strictEqual(JSON.parse(call(transcript(150000, side + '\n'), 'x', 90)).decision, 'block', 'subagent entries ignored');
 assert.throws(() => call(path.join(dir, 'missing.jsonl'), 'x', 90), 'missing transcript throws; CLI wrapper swallows it');
 
+assert.strictEqual(main(JSON.stringify({ prompt: 'x' })), '', 'no transcript: pass');
+assert.strictEqual(main(JSON.stringify({ transcript_path: big, prompt: '   ' })), '', 'empty prompt: pass');
+const noUsage = path.join(dir, 'sin-uso.jsonl');
+fs.writeFileSync(noUsage, ['{"type":"user","message":{}}', '{"usage" roto'].join(os.EOL));
+assert.strictEqual(call(noUsage, 'x', 90), '', 'transcript without usage: pass');
+const other = JSON.parse(main(JSON.stringify({ session_id: '../../otra', transcript_path: big, prompt: 'y' }), at + 90 * 60000));
+assert.strictEqual(other.decision, 'block', 'each session has its own state');
+assert.ok(fs.readdirSync(dir).includes('nudge-otra.txt'), 'session id cannot escape the data folder');
+
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('nudge-clear: all checks passed');
